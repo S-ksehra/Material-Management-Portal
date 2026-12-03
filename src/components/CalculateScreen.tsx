@@ -556,14 +556,14 @@ export function CalculateScreen({
 
       {/* ---------- Input Card ---------- */}
 
-      <div className="bg-white border border-[var(--color-border-base)] rounded-xl p-3 shadow-[var(--shadow-card)]">
+      <div className="bg-white border border-[var(--color-border-base)] rounded-xl p-2.5 shadow-[var(--shadow-card)]">
 
-        <div className="grid md:grid-cols-3 gap-3 md:items-end">
+        <div className="grid md:grid-cols-3 gap-2 md:items-end">
 
           {/* Produced Item */}
 
           <div>
-            <label className="block text-xs font-medium text-[var(--color-text-primary)] mb-1">
+            <label className="block text-xs font-medium text-[var(--color-text-primary)] mb-0.5">
               Produced Item
             </label>
 
@@ -576,14 +576,14 @@ export function CalculateScreen({
                   );
                   setSearch('');
                 }}
-                className="w-full flex items-center justify-between px-3 py-2 bg-white border border-[var(--color-border-base)] rounded-lg text-sm hover:border-[var(--color-primary)] transition text-left"
+                className="w-full h-10 flex items-center justify-between px-3 py-1.5 bg-white border border-[var(--color-border-base)] rounded-lg text-sm hover:border-[var(--color-primary)] transition text-left"
               >
                 <span
-                  className={
+                  className={`min-w-0 truncate ${
                     selectedItem
                       ? 'text-[var(--color-text-primary)]'
                       : 'text-[var(--color-text-secondary)]'
-                  }
+                  }`}
                 >
                   {selectedItem
                     ? (selectedItemCode
@@ -705,7 +705,7 @@ export function CalculateScreen({
           {/* Bill of Material Name */}
 
           <div>
-            <label className="block text-xs font-medium text-[var(--color-text-primary)] mb-1">
+            <label className="block text-xs font-medium text-[var(--color-text-primary)] mb-0.5">
               Bill of Material Name
             </label>
 
@@ -720,13 +720,13 @@ export function CalculateScreen({
                   setBomSearch('');
                 }}
                 disabled={!selectedItem}
-                className="w-full flex items-center justify-between px-3 py-2 bg-white border border-[var(--color-border-base)] rounded-lg text-sm hover:border-[var(--color-primary)] transition text-left disabled:opacity-50 disabled:cursor-not-allowed"
+                className="w-full h-10 flex items-center justify-between px-3 py-1.5 bg-white border border-[var(--color-border-base)] rounded-lg text-sm hover:border-[var(--color-primary)] transition text-left disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <span
                   className={
                     selectedBom
-                      ? 'text-[var(--color-text-primary)] font-medium flex items-center gap-2 min-w-0'
-                      : 'text-[var(--color-text-secondary)] flex items-center gap-2 min-w-0'
+                      ? 'text-[var(--color-text-primary)] font-medium flex items-center gap-2 min-w-0 truncate'
+                      : 'text-[var(--color-text-secondary)] flex items-center gap-2 min-w-0 truncate'
                   }
                 >
                   <Layers
@@ -840,7 +840,7 @@ export function CalculateScreen({
           {/* Production Quantity */}
 
           <div>
-            <label className="block text-xs font-medium text-[var(--color-text-primary)] mb-1">
+            <label className="block text-xs font-medium text-[var(--color-text-primary)] mb-0.5">
               Production Qty
             </label>
 
@@ -858,7 +858,7 @@ export function CalculateScreen({
                   setResult(null);
                 }}
                 placeholder="Enter quantity..."
-                className="w-full px-3 py-2 pr-14 bg-white border border-[var(--color-border-base)] rounded-lg text-sm hover:border-[var(--color-primary)] focus:border-[var(--color-primary)] outline-none transition text-[var(--color-text-primary)]"
+                className="w-full h-10 px-3 py-1.5 pr-14 bg-white border border-[var(--color-border-base)] rounded-lg text-sm hover:border-[var(--color-primary)] focus:border-[var(--color-primary)] outline-none transition text-[var(--color-text-primary)]"
               />
 
               {autoFetch && (
@@ -874,12 +874,13 @@ export function CalculateScreen({
 
         </div>
 
-        {/* ---------- Auto Fetch Details ---------- */}
+        {/* ---------- Auto Fetch Details + Calculate ---------- */}
 
+        <div className="mt-2 flex flex-col md:flex-row md:items-end gap-2">
         {autoFetch && selectedBom && (
-          <div className="mt-3 bg-[var(--color-primary-light)] rounded-lg p-3 animate-fadeIn">
+          <div className="flex-1 min-w-0 bg-[var(--color-primary-light)] rounded-lg p-2 animate-fadeIn">
 
-            <div className="grid grid-cols-3 md:grid-cols-5 gap-3">
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2">
 
               <div>
                 <p className="text-[11px] text-[var(--color-text-secondary)]">
@@ -958,6 +959,16 @@ export function CalculateScreen({
           </div>
         )}
 
+          <button
+            onClick={handleCalculate}
+            disabled={calculating}
+            className="inline-flex items-center justify-center gap-2 px-4 h-10 md:w-40 shrink-0 bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] disabled:opacity-60 text-white rounded-lg text-sm font-semibold transition shadow-sm"
+          >
+            {calculating ? <Loader2 size={16} className="animate-spin" /> : <Calculator size={16} />}
+            Calculate BOM
+          </button>
+        </div>
+
         {/* ---------- Error ---------- */}
 
         {error && (
@@ -965,35 +976,6 @@ export function CalculateScreen({
             {error}
           </div>
         )}
-
-        {/* ---------- Calculate Button ---------- */}
-
-        <div className="mt-3 flex justify-end">
-
-          <button
-            onClick={
-              handleCalculate
-            }
-            disabled={
-              calculating
-            }
-            className="inline-flex items-center gap-2 px-5 py-2 bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] disabled:opacity-60 text-white rounded-lg text-sm font-semibold transition shadow-sm"
-          >
-            {calculating ? (
-              <Loader2
-                size={16}
-                className="animate-spin"
-              />
-            ) : (
-              <Calculator
-                size={16}
-              />
-            )}
-
-            Calculate BOM
-          </button>
-
-        </div>
 
       </div>
 
@@ -1231,14 +1213,13 @@ export function CalculateScreen({
 
               {/* Filters */}
 
-              <div className="p-3 bg-[var(--color-primary-light)] border-b border-[var(--color-border-base)] flex flex-wrap items-center gap-2">
+              <fieldset className="p-1.5 pt-1 bg-[var(--color-primary-light)] border border-[var(--color-border-base)] rounded-lg flex flex-wrap items-center gap-1.5">
 
-                <div className="flex items-center gap-1 text-xs text-[var(--color-text-secondary)]">
-                  <Filter
-                    size={13}
-                  />
-                  Filters:
-                </div>
+                <legend className="px-1.5 text-[11px] font-semibold text-[var(--color-primary)]">
+                  <span className="inline-flex items-center gap-1">
+                    <Filter size={12} /> Filters
+                  </span>
+                </legend>
 
                 <input
                   value={
@@ -1250,7 +1231,7 @@ export function CalculateScreen({
                     )
                   }
                   placeholder="Item..."
-                  className="px-2.5 py-1 text-xs bg-white border border-[var(--color-border-base)] rounded-md w-32 outline-none focus:border-[var(--color-primary)]"
+                  className="h-8 px-2 text-[11px] bg-white border border-[var(--color-border-base)] rounded-md w-36 outline-none focus:border-[var(--color-primary)]"
                 />
 
                 <select
@@ -1265,7 +1246,7 @@ export function CalculateScreen({
                         | 'all'
                     )
                   }
-                  className="px-2.5 py-1 text-xs bg-white border border-[var(--color-border-base)] rounded-md outline-none focus:border-[var(--color-primary)] w-36"
+                  className="h-8 px-2 text-[11px] bg-white border border-[var(--color-border-base)] rounded-md outline-none focus:border-[var(--color-primary)] w-32"
                 >
                   <option value="all">
                     All Types
@@ -1295,7 +1276,7 @@ export function CalculateScreen({
                       e.target.value
                     )
                   }
-                  className="px-2.5 py-1 text-xs bg-white border border-[var(--color-border-base)] rounded-md outline-none focus:border-[var(--color-primary)] w-28"
+                  className="h-8 px-2 text-[11px] bg-white border border-[var(--color-border-base)] rounded-md outline-none focus:border-[var(--color-primary)] w-24"
                 >
                   <option value="all">
                     All Units
@@ -1322,7 +1303,7 @@ export function CalculateScreen({
                       e.target.value
                     )
                   }
-                  className="px-2.5 py-1 text-xs bg-white border border-[var(--color-border-base)] rounded-md outline-none focus:border-[var(--color-primary)] w-44"
+                  className="h-8 px-2 text-[11px] bg-white border border-[var(--color-border-base)] rounded-md outline-none focus:border-[var(--color-primary)] w-44"
                 >
                   <option value="all">
                     All Stages
@@ -1340,7 +1321,7 @@ export function CalculateScreen({
                   )}
                 </select>
 
-              </div>
+              </fieldset>
 
             
   {/* ---------- Material Requirement Table ---------- */}
