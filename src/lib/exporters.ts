@@ -1311,13 +1311,13 @@ export function printStageWise(
   if (stagePages.length === 0) return;
 
   const doc = new jsPDF({
-    orientation: 'landscape',
+    orientation: 'portrait',
     unit: 'mm',
     format: 'a4',
   });
   const pageW = doc.internal.pageSize.getWidth();
   const pageH = doc.internal.pageSize.getHeight();
-  const margin = 10;
+  const margin = 9;
   const contentW = pageW - margin * 2;
   const company = companyName.trim() || 'SAKSHI LAMINATES';
   const primary = hexToRgb(PRIMARY);
@@ -1326,41 +1326,41 @@ export function printStageWise(
   const text = hexToRgb('#2B2B2B');
 
   doc.setFillColor(...primary);
-  doc.rect(margin, 7, contentW, 9, 'F');
+  doc.rect(margin, 6, contentW, 8, 'F');
   doc.setTextColor(255, 255, 255);
   doc.setFont('helvetica', 'bold');
-  doc.setFontSize(13);
-  doc.text(company, pageW / 2, 13, { align: 'center' });
+  doc.setFontSize(11);
+  doc.text(company, pageW / 2, 11.4, { align: 'center' });
 
   const firstCustomer = getCustomerName(stagePages[0].bomName);
   const globalDetails = [
-    [
-      'Customer',
-      firstCustomer,
-      'FG Product',
-      producedItem,
-      'FG Code',
-      result.summary.item_code || '',
-      'FG Order Qty',
-      printNumber(result.summary.production_qty),
-    ],
-    ['Job Card No.', '', 'Job Card Date', '', 'Machine', '', 'Supervisor', ''],
+    ['Customer', firstCustomer, 'FG Code', result.summary.item_code || ''],
+    ['FG Product', producedItem, 'FG Order Qty', printNumber(result.summary.production_qty)],
+    ['Job Card No.', '', 'Job Card Date', ''],
+    ['Machine', '', 'Supervisor', ''],
   ];
 
   autoTable(doc, {
-    startY: 19,
+    startY: 17,
     body: globalDetails,
     theme: 'grid',
     tableWidth: contentW,
     margin: { left: margin, right: margin },
     styles: {
       font: 'helvetica',
-      fontSize: 8.1,
+      fontSize: 7.1,
       textColor: text,
-      cellPadding: 1.25,
-      minCellHeight: 6.5,
+      cellPadding: 1,
+      minCellHeight: 5.5,
       lineColor: border,
-      lineWidth: 0.25,
+      lineWidth: 0.2,
+      valign: 'middle',
+    },
+    columnStyles: {
+      0: { cellWidth: 28 },
+      1: { cellWidth: 91 },
+      2: { cellWidth: 32 },
+      3: { cellWidth: contentW - 151 },
     },
     didParseCell: (data) => {
       if (data.section === 'body' && data.column.index % 2 === 0) {
@@ -1372,43 +1372,43 @@ export function printStageWise(
 
   let y =
     (doc as unknown as { lastAutoTable: { finalY: number } })
-      .lastAutoTable.finalY + 3;
+      .lastAutoTable.finalY + 2.5;
 
   const ensureSpace = (minimumHeight: number): void => {
-    if (y + minimumHeight > pageH - 7) {
+    if (y + minimumHeight > pageH - 6) {
       doc.addPage();
-      y = 9;
+      y = 8;
     }
   };
 
   const addBand = (title: string): void => {
     doc.setFillColor(...primary);
     doc.setDrawColor(...primary);
-    doc.rect(margin, y, contentW, 8, 'F');
+    doc.rect(margin, y, contentW, 7, 'F');
     doc.setTextColor(255, 255, 255);
     doc.setFont('helvetica', 'bold');
-    doc.setFontSize(10.5);
-    doc.text(title, pageW / 2, y + 5.4, { align: 'center' });
-    y += 8;
+    doc.setFontSize(8.8);
+    doc.text(title, pageW / 2, y + 4.7, { align: 'center' });
+    y += 7;
   };
 
   const addSectionTitle = (title: string): void => {
     doc.setFillColor(...light);
     doc.setDrawColor(...border);
-    doc.rect(margin, y, contentW, 6, 'FD');
+    doc.rect(margin, y, contentW, 5, 'FD');
     doc.setTextColor(...primary);
     doc.setFont('helvetica', 'bold');
-    doc.setFontSize(8.5);
-    doc.text(title, margin + 1.5, y + 4.2);
-    y += 6;
+    doc.setFontSize(7.1);
+    doc.text(title, margin + 1.2, y + 3.5);
+    y += 5;
   };
 
   stagePages.forEach((page) => {
-    const estimatedHeight = 76 + Math.max(page.materials.length, 1) * 4.5;
+    const estimatedHeight = 65 + Math.max(page.materials.length, 1) * 3.5;
     ensureSpace(estimatedHeight);
 
     addBand(`${company} | ${page.stage} JOB CARD`);
-    y += 2;
+    y += 1.5;
 
     const cutSpec = getCutSpec(page.producedItem);
     const stageDetails = [
@@ -1420,12 +1420,8 @@ export function printStageWise(
         'Target Output',
         printNumber(page.orderQty),
       ],
-      [
-        'Cut / spec',
-        { content: cutSpec, colSpan: 2 },
-        'BOM / Reference',
-        { content: page.bomName, colSpan: 2 },
-      ],
+      ['Cut / spec', { content: cutSpec, colSpan: 5 }],
+      ['BOM / Reference', { content: page.bomName, colSpan: 5 }],
     ];
 
     autoTable(doc, {
@@ -1436,24 +1432,28 @@ export function printStageWise(
       margin: { left: margin, right: margin },
       styles: {
         font: 'helvetica',
-        fontSize: 8.1,
+        fontSize: 6.9,
         textColor: text,
-        cellPadding: 1.25,
-        minCellHeight: 8,
+        cellPadding: 1,
+        minCellHeight: 6.5,
         lineColor: border,
-        lineWidth: 0.25,
+        lineWidth: 0.2,
         valign: 'middle',
       },
       columnStyles: {
-        0: { cellWidth: 28 },
-        1: { cellWidth: 78 },
-        2: { cellWidth: 27 },
-        3: { cellWidth: 38 },
-        4: { cellWidth: 30 },
-        5: { cellWidth: contentW - 201 },
+        0: { cellWidth: 27 },
+        1: { cellWidth: 82 },
+        2: { cellWidth: 20 },
+        3: { cellWidth: 26 },
+        4: { cellWidth: 24 },
+        5: { cellWidth: contentW - 179 },
       },
       didParseCell: (data) => {
-        if (data.section === 'body' && [0, 2, 4].includes(data.column.index)) {
+        if (data.section === 'body' && data.column.index === 0) {
+          data.cell.styles.fillColor = light;
+          data.cell.styles.fontStyle = 'bold';
+        }
+        if (data.section === 'body' && data.row.index === 0 && [2, 4].includes(data.column.index)) {
           data.cell.styles.fillColor = light;
           data.cell.styles.fontStyle = 'bold';
         }
@@ -1462,7 +1462,7 @@ export function printStageWise(
 
     y =
       (doc as unknown as { lastAutoTable: { finalY: number } })
-        .lastAutoTable.finalY + 3;
+        .lastAutoTable.finalY + 2;
 
     addSectionTitle('PLANNED MATERIALS (from consolidated BOM)');
 
@@ -1481,28 +1481,29 @@ export function printStageWise(
       margin: { left: margin, right: margin },
       styles: {
         font: 'helvetica',
-        fontSize: 7.7,
+        fontSize: 6.7,
         textColor: text,
-        cellPadding: 1.1,
+        cellPadding: 0.9,
         lineColor: border,
-        lineWidth: 0.25,
+        lineWidth: 0.2,
         valign: 'middle',
       },
       headStyles: {
         fillColor: primary,
         textColor: [255, 255, 255],
         fontStyle: 'bold',
+        fontSize: 6.8,
       },
       columnStyles: {
-        0: { cellWidth: contentW - 60 },
-        1: { cellWidth: 35, halign: 'right' },
-        2: { cellWidth: 25 },
+        0: { cellWidth: contentW - 50 },
+        1: { cellWidth: 32, halign: 'right' },
+        2: { cellWidth: 18 },
       },
     });
 
     y =
       (doc as unknown as { lastAutoTable: { finalY: number } })
-        .lastAutoTable.finalY + 3;
+        .lastAutoTable.finalY + 2;
 
     addSectionTitle('DAILY / SHIFT-WISE PRODUCTION');
 
@@ -1526,43 +1527,44 @@ export function printStageWise(
       margin: { left: margin, right: margin },
       styles: {
         font: 'helvetica',
-        fontSize: 6.7,
+        fontSize: 5.5,
         textColor: text,
-        cellPadding: 1,
+        cellPadding: 0.7,
         halign: 'center',
         valign: 'middle',
         overflow: 'linebreak',
         lineColor: border,
-        lineWidth: 0.25,
+        lineWidth: 0.2,
       },
       headStyles: {
         fillColor: primary,
         textColor: [255, 255, 255],
         fontStyle: 'bold',
-        fontSize: 6.8,
+        fontSize: 5.6,
+        minCellHeight: 7,
       },
-      bodyStyles: { minCellHeight: 8 },
+      bodyStyles: { minCellHeight: 6.5 },
       columnStyles: {
-        0: { cellWidth: 25 },
-        1: { cellWidth: 25 },
-        2: { cellWidth: 38 },
-        3: { cellWidth: 50 },
-        4: { cellWidth: 32 },
-        5: { cellWidth: 38 },
-        6: { cellWidth: 47 },
-        7: { cellWidth: 22 },
+        0: { cellWidth: 20 },
+        1: { cellWidth: 20 },
+        2: { cellWidth: 27 },
+        3: { cellWidth: 29 },
+        4: { cellWidth: 22 },
+        5: { cellWidth: 28 },
+        6: { cellWidth: 30 },
+        7: { cellWidth: 14 },
       },
       didParseCell: (data) => {
         if (data.section === 'body') {
           data.cell.styles.fillColor = light;
-          data.cell.styles.minCellHeight = data.row.index === 0 ? 14 : 8;
+          data.cell.styles.minCellHeight = 6.5;
         }
       },
     });
 
     y =
       (doc as unknown as { lastAutoTable: { finalY: number } })
-        .lastAutoTable.finalY + 3;
+        .lastAutoTable.finalY + 2;
   });
 
   doc.save(
