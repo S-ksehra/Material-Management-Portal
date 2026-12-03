@@ -1325,68 +1325,87 @@ export function printStageWise(
   const border = hexToRgb('#D8DDE6');
   const text = hexToRgb('#2B2B2B');
 
-  stagePages.forEach((page, pageIndex) => {
-    if (pageIndex > 0) doc.addPage();
+  doc.setFillColor(...primary);
+  doc.rect(margin, 7, contentW, 9, 'F');
+  doc.setTextColor(255, 255, 255);
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(13);
+  doc.text(company, pageW / 2, 13, { align: 'center' });
 
+  const firstCustomer = getCustomerName(stagePages[0].bomName);
+  const globalDetails = [
+    [
+      'Customer',
+      firstCustomer,
+      'FG Product',
+      producedItem,
+      'FG Code',
+      result.summary.item_code || '',
+      'FG Order Qty',
+      printNumber(result.summary.production_qty),
+    ],
+    ['Job Card No.', '', 'Job Card Date', '', 'Machine', '', 'Supervisor', ''],
+  ];
+
+  autoTable(doc, {
+    startY: 19,
+    body: globalDetails,
+    theme: 'grid',
+    tableWidth: contentW,
+    margin: { left: margin, right: margin },
+    styles: {
+      font: 'helvetica',
+      fontSize: 8.1,
+      textColor: text,
+      cellPadding: 1.25,
+      minCellHeight: 6.5,
+      lineColor: border,
+      lineWidth: 0.25,
+    },
+    didParseCell: (data) => {
+      if (data.section === 'body' && data.column.index % 2 === 0) {
+        data.cell.styles.fillColor = light;
+        data.cell.styles.fontStyle = 'bold';
+      }
+    },
+  });
+
+  let y =
+    (doc as unknown as { lastAutoTable: { finalY: number } })
+      .lastAutoTable.finalY + 3;
+
+  const ensureSpace = (minimumHeight: number): void => {
+    if (y + minimumHeight > pageH - 7) {
+      doc.addPage();
+      y = 9;
+    }
+  };
+
+  const addBand = (title: string): void => {
     doc.setFillColor(...primary);
-    doc.rect(margin, 7, contentW, 9, 'F');
+    doc.setDrawColor(...primary);
+    doc.rect(margin, y, contentW, 8, 'F');
     doc.setTextColor(255, 255, 255);
     doc.setFont('helvetica', 'bold');
-    doc.setFontSize(13);
-    doc.text(company, pageW / 2, 13, { align: 'center' });
+    doc.setFontSize(10.5);
+    doc.text(title, pageW / 2, y + 5.4, { align: 'center' });
+    y += 8;
+  };
 
-    const customer = getCustomerName(page.bomName);
-    const globalDetails = [
-      [
-        'Customer',
-        customer,
-        'FG Product',
-        producedItem,
-        'FG Code',
-        result.summary.item_code || '',
-        'FG Order Qty',
-        printNumber(result.summary.production_qty),
-      ],
-      ['Job Card No.', '', 'Job Card Date', '', 'Machine', '', 'Supervisor', ''],
-    ];
+  const addSectionTitle = (title: string): void => {
+    doc.setFillColor(...light);
+    doc.setDrawColor(...border);
+    doc.rect(margin, y, contentW, 6, 'FD');
+    doc.setTextColor(...primary);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(8.5);
+    doc.text(title, margin + 1.5, y + 4.2);
+    y += 6;
+  };
 
-    autoTable(doc, {
-      startY: 19,
-      body: globalDetails,
-      theme: 'grid',
-      tableWidth: contentW,
-      margin: { left: margin, right: margin },
-      styles: {
-        font: 'helvetica',
-        fontSize: 8.3,
-        textColor: text,
-        cellPadding: 1.5,
-        minCellHeight: 7,
-        lineColor: border,
-        lineWidth: 0.25,
-      },
-      didParseCell: (data) => {
-        if (data.section === 'body' && data.column.index % 2 === 0) {
-          data.cell.styles.fillColor = light;
-          data.cell.styles.fontStyle = 'bold';
-        }
-      },
-    });
-
-    let y =
-      (doc as unknown as { lastAutoTable: { finalY: number } })
-        .lastAutoTable.finalY + 3;
-
-    const addBand = (title: string): void => {
-      doc.setFillColor(...primary);
-      doc.setDrawColor(...primary);
-      doc.rect(margin, y, contentW, 8, 'F');
-      doc.setTextColor(255, 255, 255);
-      doc.setFont('helvetica', 'bold');
-      doc.setFontSize(10.5);
-      doc.text(title, pageW / 2, y + 5.4, { align: 'center' });
-      y += 8;
-    };
+  stagePages.forEach((page) => {
+    const estimatedHeight = 76 + Math.max(page.materials.length, 1) * 4.5;
+    ensureSpace(estimatedHeight);
 
     addBand(`${company} | ${page.stage} JOB CARD`);
     y += 2;
@@ -1401,7 +1420,12 @@ export function printStageWise(
         'Target Output',
         printNumber(page.orderQty),
       ],
-      ['Cut / spec', cutSpec, 'BOM / Reference', page.bomName, '', ''],
+      [
+        'Cut / spec',
+        { content: cutSpec, colSpan: 2 },
+        'BOM / Reference',
+        { content: page.bomName, colSpan: 2 },
+      ],
     ];
 
     autoTable(doc, {
@@ -1412,20 +1436,21 @@ export function printStageWise(
       margin: { left: margin, right: margin },
       styles: {
         font: 'helvetica',
-        fontSize: 8.3,
+        fontSize: 8.1,
         textColor: text,
-        cellPadding: 1.5,
-        minCellHeight: 9,
+        cellPadding: 1.25,
+        minCellHeight: 8,
         lineColor: border,
         lineWidth: 0.25,
+        valign: 'middle',
       },
       columnStyles: {
         0: { cellWidth: 28 },
-        1: { cellWidth: 92 },
+        1: { cellWidth: 78 },
         2: { cellWidth: 27 },
-        3: { cellWidth: 52 },
+        3: { cellWidth: 38 },
         4: { cellWidth: 30 },
-        5: { cellWidth: contentW - 229 },
+        5: { cellWidth: contentW - 201 },
       },
       didParseCell: (data) => {
         if (data.section === 'body' && [0, 2, 4].includes(data.column.index)) {
@@ -1437,18 +1462,7 @@ export function printStageWise(
 
     y =
       (doc as unknown as { lastAutoTable: { finalY: number } })
-        .lastAutoTable.finalY + 5;
-
-    const addSectionTitle = (title: string): void => {
-      doc.setFillColor(...light);
-      doc.setDrawColor(...border);
-      doc.rect(margin, y, contentW, 6, 'FD');
-      doc.setTextColor(...primary);
-      doc.setFont('helvetica', 'bold');
-      doc.setFontSize(8.5);
-      doc.text(title, margin + 1.5, y + 4.2);
-      y += 6;
-    };
+        .lastAutoTable.finalY + 3;
 
     addSectionTitle('PLANNED MATERIALS (from consolidated BOM)');
 
@@ -1467,11 +1481,12 @@ export function printStageWise(
       margin: { left: margin, right: margin },
       styles: {
         font: 'helvetica',
-        fontSize: 8,
+        fontSize: 7.7,
         textColor: text,
-        cellPadding: 1.4,
+        cellPadding: 1.1,
         lineColor: border,
         lineWidth: 0.25,
+        valign: 'middle',
       },
       headStyles: {
         fillColor: primary,
@@ -1487,7 +1502,7 @@ export function printStageWise(
 
     y =
       (doc as unknown as { lastAutoTable: { finalY: number } })
-        .lastAutoTable.finalY + 5;
+        .lastAutoTable.finalY + 3;
 
     addSectionTitle('DAILY / SHIFT-WISE PRODUCTION');
 
@@ -1511,10 +1526,12 @@ export function printStageWise(
       margin: { left: margin, right: margin },
       styles: {
         font: 'helvetica',
-        fontSize: 7.2,
+        fontSize: 6.7,
         textColor: text,
-        cellPadding: 1.2,
+        cellPadding: 1,
         halign: 'center',
+        valign: 'middle',
+        overflow: 'linebreak',
         lineColor: border,
         lineWidth: 0.25,
       },
@@ -1522,17 +1539,18 @@ export function printStageWise(
         fillColor: primary,
         textColor: [255, 255, 255],
         fontStyle: 'bold',
+        fontSize: 6.8,
       },
       bodyStyles: { minCellHeight: 8 },
       columnStyles: {
-        0: { cellWidth: 28 },
-        1: { cellWidth: 28 },
-        2: { cellWidth: 42 },
-        3: { cellWidth: 54 },
+        0: { cellWidth: 25 },
+        1: { cellWidth: 25 },
+        2: { cellWidth: 38 },
+        3: { cellWidth: 50 },
         4: { cellWidth: 32 },
-        5: { cellWidth: 32 },
-        6: { cellWidth: 45 },
-        7: { cellWidth: contentW - 261 },
+        5: { cellWidth: 38 },
+        6: { cellWidth: 47 },
+        7: { cellWidth: 22 },
       },
       didParseCell: (data) => {
         if (data.section === 'body') {
@@ -1544,22 +1562,7 @@ export function printStageWise(
 
     y =
       (doc as unknown as { lastAutoTable: { finalY: number } })
-        .lastAutoTable.finalY + 8;
-    doc.setTextColor(...text);
-    doc.setFont('helvetica', 'normal');
-    doc.setFontSize(8.5);
-    doc.text('Operator:', margin + 1, y);
-    doc.line(margin + 17, y + 0.5, margin + 47, y + 0.5);
-    doc.text('Supervisor:', pageW / 2 - 30, y);
-    doc.line(pageW / 2 - 10, y + 0.5, pageW / 2 + 20, y + 0.5);
-    doc.text('Transfer checked:', pageW - 70, y);
-    doc.line(pageW - 35, y + 0.5, pageW - margin, y + 0.5);
-
-    doc.setFontSize(7);
-    doc.setTextColor(...hexToRgb('#6B7280'));
-    doc.text(`Page ${pageIndex + 1} of ${stagePages.length}`, pageW - margin, pageH - 4, {
-      align: 'right',
-    });
+        .lastAutoTable.finalY + 3;
   });
 
   doc.save(
