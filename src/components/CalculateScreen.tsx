@@ -558,11 +558,11 @@ export function CalculateScreen({
 
       <div className="bg-white border border-[var(--color-border-base)] rounded-xl p-2.5 shadow-[var(--shadow-card)]">
 
-        <div className="grid md:grid-cols-3 gap-2 md:items-end">
+        <div className="grid md:grid-cols-12 gap-2 md:items-end">
 
           {/* Produced Item */}
 
-          <div>
+          <div className="md:col-span-4">
             <label className="block text-xs font-medium text-[var(--color-text-primary)] mb-0.5">
               Produced Item
             </label>
@@ -704,7 +704,7 @@ export function CalculateScreen({
 
           {/* Bill of Material Name */}
 
-          <div>
+          <div className="md:col-span-4">
             <label className="block text-xs font-medium text-[var(--color-text-primary)] mb-0.5">
               Bill of Material Name
             </label>
@@ -839,7 +839,7 @@ export function CalculateScreen({
 
           {/* Production Quantity */}
 
-          <div>
+          <div className="md:col-span-2">
             <label className="block text-xs font-medium text-[var(--color-text-primary)] mb-0.5">
               Production Qty
             </label>
@@ -872,9 +872,18 @@ export function CalculateScreen({
             </div>
           </div>
 
+          <button
+            onClick={handleCalculate}
+            disabled={calculating}
+            className="md:col-span-2 inline-flex items-center justify-center gap-1.5 h-10 px-2 bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] disabled:opacity-60 text-white rounded-lg text-xs font-semibold transition shadow-sm"
+          >
+            {calculating ? <Loader2 size={15} className="animate-spin" /> : <Calculator size={15} />}
+            Calculate BOM
+          </button>
+
         </div>
 
-        {/* ---------- Auto Fetch Details + Calculate ---------- */}
+        {/* ---------- Auto Fetch Details ---------- */}
 
         <div className="mt-2 flex flex-col md:flex-row md:items-end gap-2">
         {autoFetch && selectedBom && (
@@ -959,14 +968,6 @@ export function CalculateScreen({
           </div>
         )}
 
-          <button
-            onClick={handleCalculate}
-            disabled={calculating}
-            className="inline-flex items-center justify-center gap-2 px-4 h-10 md:w-40 shrink-0 bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] disabled:opacity-60 text-white rounded-lg text-sm font-semibold transition shadow-sm"
-          >
-            {calculating ? <Loader2 size={16} className="animate-spin" /> : <Calculator size={16} />}
-            Calculate BOM
-          </button>
         </div>
 
         {/* ---------- Error ---------- */}
