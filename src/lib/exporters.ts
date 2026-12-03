@@ -204,16 +204,17 @@ interface ReqGroup {
 const STAGE_ORDER = [
   'SHEET CUTTER',
   'CORRUGATION',
+  'PRINTING',
   'PASTING',
   'DIE CUTTING',
-  'PRINTING & STITCHING',
   'FINISHED GOODS',
 ];
 
 function stageIndexOf(bomName: string): number {
   const parts = bomName
     .split(/[|\-]/)
-    .map((p) => p.trim().toUpperCase());
+    .map((p) => p.trim().toUpperCase())
+    .map((p) => p === 'PRINTING & STITCHING' ? 'PRINTING' : p);
   for (let i = 0; i < STAGE_ORDER.length; i++) {
     if (parts.includes(STAGE_ORDER[i])) return i;
   }
@@ -959,9 +960,9 @@ export function printResult(
 const STAGE_NAMES = [
   'SHEET CUTTER',
   'CORRUGATION',
+  'PRINTING',
   'PASTING',
   'DIE CUTTING',
-  'PRINTING & STITCHING',
   'FINISHED GOODS',
 ] as const;
 
@@ -986,11 +987,14 @@ function bomHasStage(
 ): boolean {
   return bomName
     .split(/[|\-]/)
-    .some(
-      (part) =>
-        part.trim().toLowerCase() ===
-        stage.toLowerCase()
-    );
+    .some((part) => {
+      const normalizedPart = part.trim().toLowerCase();
+      const normalizedStage = stage.toLowerCase();
+      return normalizedPart === normalizedStage || (
+        normalizedStage === 'printing' &&
+        normalizedPart === 'printing & stitching'
+      );
+    });
 }
 
 function getCustomerName(bomName: string): string {

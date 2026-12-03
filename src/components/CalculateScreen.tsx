@@ -418,15 +418,18 @@ export function CalculateScreen({
   const STAGE_ORDER = [
     'SHEET CUTTER',
     'CORRUGATION',
+    'PRINTING',
     'PASTING',
     'DIE CUTTING',
-    'PRINTING & STITCHING',
     'FINISHED GOODS',
   ];
 
   function stageOf(bomName: string): string {
     if (!bomName) return 'Other';
-    const parts = bomName.split(/[|\-]/).map((p) => p.trim().toUpperCase());
+    const parts = bomName
+      .split(/[|\-]/)
+      .map((p) => p.trim().toUpperCase())
+      .map((p) => p === 'PRINTING & STITCHING' ? 'PRINTING' : p);
     for (const s of STAGE_ORDER) {
       if (parts.includes(s)) return s;
     }
