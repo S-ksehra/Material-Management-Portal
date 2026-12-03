@@ -1551,8 +1551,8 @@ export function printStageWise(
         3: { cellWidth: 29 },
         4: { cellWidth: 22 },
         5: { cellWidth: 28 },
-        6: { cellWidth: 30 },
-        7: { cellWidth: 14 },
+        6: { cellWidth: 24 },
+        7: { cellWidth: 20 },
       },
       didParseCell: (data) => {
         if (data.section === 'body') {
